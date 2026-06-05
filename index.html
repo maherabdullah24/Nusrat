@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#030303">
+
+<meta property="og:title" content="জাতীয় সংবাদ | বিশেষ প্রতিবেদন">
+<meta property="og:description" content="সম্পূর্ণ প্রতিবেদন পড়ুন">
+<meta property="og:image" content="thumbnail.jpg">
+
+<title>জাতীয় সংবাদ</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{
+margin:0;height:100%;overflow:hidden;background:#030303;color:#ddd;
+font-family:Consolas,Menlo,monospace;
+}
+#news{
+position:fixed;inset:0;background:#f3f3f3;color:#111;
+font-family:system-ui,sans-serif;
+}
+.top{background:#111;color:#fff;padding:13px 18px;font-size:20px;font-weight:900;border-bottom:4px solid #780000}
+.meta{padding:10px 18px;font-size:13px;color:#666}
+.headline{padding:0 18px 10px;font-size:29px;line-height:1.22;font-weight:900}
+.hero{margin:14px 18px;height:220px;border-radius:12px;background:linear-gradient(135deg,#ddd,#aaa);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#333}
+.body{padding:0 18px;font-size:17px;line-height:1.65;color:#333}
+.fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .28s}
+
+#sim{
+display:none;position:fixed;inset:0;padding:12px;
+background:
+linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
+radial-gradient(circle at top,#151515 0,#030303 65%);
+background-size:100% 4px,auto;color:#ddd;
+}
+.status{height:27px;display:flex;justify-content:space-between;align-items:center;font:700 12px system-ui,sans-serif;color:#f0f0f0;opacity:.92}
+.alert{
+margin:5.5vh auto 12px;width:min(92vw,760px);
+border:1px solid rgba(255,58,58,.50);background:rgba(20,0,0,.85);
+padding:14px;border-radius:16px;text-align:center;box-shadow:0 0 42px rgba(255,0,0,.14)
+}
+.big{font-size:clamp(34px,9vw,68px);font-weight:950;letter-spacing:2px;color:#ff3838;text-shadow:0 0 18px rgba(255,0,0,.45)}
+.sub{margin-top:6px;font:700 10px system-ui,sans-serif;letter-spacing:1.1px;color:#d6d6d6}
+.panel{
+width:min(92vw,780px);margin:auto;border:1px solid rgba(255,255,255,.12);
+border-radius:16px;background:rgba(0,0,0,.78);padding:12px;
+}
+.row{display:flex;justify-content:space-between;font:800 11px system-ui,sans-serif;color:#d5d5d5;margin-bottom:8px}
+.settings{
+display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;margin-bottom:10px;
+}
+.gear{
+width:52px;height:52px;border-radius:50%;border:7px dashed #cfcfcf;
+animation:spin .45s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.meters{display:grid;gap:6px}
+.meter{height:8px;background:#131313;border-radius:99px;overflow:hidden}
+.meter span{display:block;height:100%;width:0%;background:#ff3b3b;box-shadow:0 0 12px #ff3b3b;animation:load 6.4s linear forwards}
+.meter:nth-child(2) span{animation-delay:.25s}.meter:nth-child(3) span{animation-delay:.45s}
+@keyframes load{to{width:100%}}
+
+.appbelt{
+height:84px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.10);
+border-radius:14px;background:#050505;margin-bottom:9px;
+}
+.apps{
+position:absolute;display:flex;gap:12px;align-items:center;height:100%;
+animation:roll 4.7s linear infinite;
+}
+@keyframes roll{from{transform:translateX(100vw)}to{transform:translateX(-760px)}}
+.app{
+min-width:74px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+font:900 11px system-ui,sans-serif;color:#fff;letter-spacing:.3px;
+background:#202020;border:1px solid rgba(255,255,255,.18);
+box-shadow:0 0 18px rgba(255,255,255,.05);
+}
+.call{background:#12351f}.sms{background:#202b47}.wa{background:#123b2d}.fb{background:#102b54}.ms{background:#23164a}.ig{background:#4a1730}
+.stream{
+position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#ff3838,transparent);
+animation:pulse .65s infinite;
+}
+@keyframes pulse{50%{opacity:.35}}
+
+#term{
+height:32vh;overflow:hidden;background:#030303;border:1px solid rgba(255,255,255,.08);
+border-radius:12px;padding:10px;font-size:11.5px;line-height:1.35;white-space:pre-wrap;color:#d2d2d2;
+}
+.r{color:#ff5a5a}.g{color:#8cffbd}.y{color:#ffe66b}
+.shake{animation:shake .09s infinite}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,2px)}75%{transform:translate(2px,2px)}}
+
+#final{
+display:none;position:fixed;inset:0;background:#050505;color:#d7d7d7;
+font-family:system-ui,sans-serif;align-items:center;justify-content:center;padding:26px;text-align:center;
+}
+.card{max-width:640px;border:1px solid rgba(255,255,255,.12);background:#101010;padding:24px;border-radius:20px;box-shadow:0 20px 55px rgba(0,0,0,.45)}
+.finaltext{font-size:14px;line-height:1.8;letter-spacing:.3px;color:#d5d5d5}
+</style>
+</head>
+
+<body>
+<section id="news">
+<div class="top">বাংলা নিউজ ২৪</div>
+<div class="meta">বিশেষ প্রতিবেদন | আপডেট: আজ</div>
+<div class="headline">ডিজিটাল নিরাপত্তা নিয়ে নতুন উদ্বেগ, বিশেষ বিশ্লেষণে উঠে আসছে একাধিক ঝুঁকি</div>
+<div class="hero">Breaking Report</div>
+<div class="body">সম্পূর্ণ প্রতিবেদন লোড হচ্ছে...</div>
+<div id="fade" class="fade"></div>
+</section>
+
+<main id="sim">
+<div class="status"><span id="clock">20:40</span><span>4G+ ▰▰▰ 51%</span></div>
+
+<div class="alert">
+<div id="head" class="big">ACCESS DONE</div>
+<div class="sub">SYSTEM-LAYER VISUALIZATION ACTIVE</div>
+</div>
+
+<div class="panel">
+<div class="row"><span>ANDROID SECURITY SERVICE</span><span>RUNNING</span></div>
+
+<div class="settings">
+<div class="gear"></div>
+<div class="meters">
+<div class="meter"><span></span></div>
+<div class="meter"><span></span></div>
+<div class="meter"><span></span></div>
+</div>
+</div>
+
+<div class="appbelt">
+<div class="apps">
+<div class="app call">CALL</div>
+<div class="app sms">SMS</div>
+<div class="app wa">WHATS<br>APP</div>
+<div class="app fb">FACE<br>BOOK</div>
+<div class="app ms">MESS<br>ENGER</div>
+<div class="app ig">INSTA<br>GRAM</div>
+<div class="app call">CALL</div>
+<div class="app sms">SMS</div>
+<div class="app wa">WHATS<br>APP</div>
+<div class="app fb">FACE<br>BOOK</div>
+</div>
+<div class="stream"></div>
+</div>
+
+<div id="term"></div>
+</div>
+</main>
+
+<section id="final">
+<div class="card">
+<div class="finaltext">
+Simulated breach visualization.<br>
+No device data was accessed.
+</div>
+</div>
+</section>
+
+<script>
+const lines=[
+"[OK] ACCESS DONE",
+"[SYS] settings service running",
+"[SCAN] call interface mapped",
+"[SCAN] messages interface mapped",
+"[SCAN] social apps visualized",
+"[SIM] data stream rendering",
+"[FAKE] call logs ........ 21%",
+"[FAKE] sms cache ........ 39%",
+"[FAKE] whatsapp layer ... 52%",
+"[FAKE] facebook layer ... 67%",
+"[FAKE] messenger layer .. 81%",
+"[FAKE] instagram layer .. 94%",
+"[OK] ALL ACCESS DONE"
+];
+
+function clock(){
+const d=new Date();
+document.getElementById("clock").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+clock();
+
+function vibrate(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+function start(){
+setTimeout(()=>{document.getElementById("fade").style.opacity="1"},450);
+setTimeout(()=>{
+document.getElementById("news").style.display="none";
+document.getElementById("sim").style.display="block";
+try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
+vibrate([80,35,80]);
+run();
+},800);
+}
+
+function run(){
+const term=document.getElementById("term");
+let i=0;
+const timer=setInterval(()=>{
+if(i<lines.length){
+const line=lines[i];
+let cls=line.includes("FAKE")?"r":line.includes("[OK]")?"g":"";
+term.innerHTML+=`<span class="${cls}">${line}</span>\n`;
+term.scrollTop=term.scrollHeight;
+i++;
+}else{
+clearInterval(timer);
+document.getElementById("head").textContent="ALL ACCESS DONE";
+document.getElementById("sim").classList.add("shake");
+vibrate([160,60,160]);
+setTimeout(()=>{
+document.getElementById("sim").style.display="none";
+document.getElementById("final").style.display="flex";
+},750);
+}
+},390);
+}
+
+window.onload=start;
+</script>
+</body>
+</html>
